@@ -1,7 +1,7 @@
 mod commands;
+mod services;
 
 use clap::{Command, Parser};
-// use std::io::{self, BufRead};
 
 /// Simple CLI Tool
 #[derive(Parser, Debug)]
@@ -16,6 +16,7 @@ fn main() {
         .version("1.0")
         .author("Sander Meij")
         .subcommand(commands::add::command())
+        .subcommand(commands::get::command())
         .subcommand(commands::init::command())
         .get_matches();
 
@@ -26,21 +27,11 @@ fn main() {
 }
 
 fn handle_command(matches: &clap::ArgMatches) -> rusqlite::Result<()> {
-    if let Some(matches) = matches.subcommand_matches("add") {
-        return commands::add::handle_command(matches);
-    } else if let Some(matches) = matches.subcommand_matches("init") {
-        return commands::init::handle_command(matches);
-    } else {
-        return Ok(());
+    match matches.subcommand() {
+        Some(("add", sub_m)) => commands::add::handle_command(sub_m),
+        Some(("get", _)) => commands::get::handle_command(),
+        Some(("init", sub_m)) => commands::init::handle_command(sub_m),
+        _ => Ok(()), // default case if no subcommand is matched
     }
 }
 
-// fn read_stdin() {
-//     let args = Args::parse();
-//     println!("Hello, {}!", args.name);
-//     let stdin = io::stdin();
-//     for line in stdin.lock().lines() {
-//         let line = line.unwrap();
-//         println!("Read line: {}", line);
-//     }
-// }
