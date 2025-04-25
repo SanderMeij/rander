@@ -1,22 +1,12 @@
-use clap::{Arg, Command};
+use clap::Command;
 use rusqlite::{Connection, Result};
 
 pub fn command() -> Command {
-    Command::new("init")
-        .about("Initializes the database.")
-        .arg(
-            Arg::new("path")
-                .help("The path to the database file.")
-                .required(true),
-        )
+    Command::new("init").about("Initializes the database.")
 }
 
-pub fn handle_command(matches: &clap::ArgMatches) -> Result<()> {
-    if let Some(path) = matches.get_one::<String>("path") {
-        println!("Initializing database {}", path);
-        let conn = Connection::open(path)?;
-        create_table(&conn)?;
-    }
+pub fn handle_command(conn: Connection) -> Result<()> {
+    create_table(&conn)?;
     Ok(())
 }
 

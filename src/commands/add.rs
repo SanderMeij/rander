@@ -12,17 +12,14 @@ pub fn command() -> Command {
         )
 }
 
-pub fn handle_command(matches: &clap::ArgMatches) -> Result<()> {
+pub fn handle_command(conn: Connection, matches: &clap::ArgMatches) -> Result<()> {
     if let Some(name) = matches.get_one::<String>("name") {
-        let conn = Connection::open("test.db").unwrap();
         match locations::get_location_by_name(&conn, name)? {
             Some(mut location) => {
-                println!("{}'s score increased from {} to {}", location.name, location.score, location.score + 1.0);
                 location.score += 1.0;
                 locations::update_location(&conn, &location)?;
             }
             None => {
-                println!("{} added with a score of 1", name);
                 locations::create_location(&conn, name)?;
             }
         }

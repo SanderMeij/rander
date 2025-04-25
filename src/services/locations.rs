@@ -11,7 +11,7 @@ pub struct Location {
 }
 
 impl Location {
-    const HALF_LIFE: f64 = 3600.0;
+    const HALF_LIFE: f64 = 60.0 * 60.0 * 24.0 * 30.0;
     
     pub fn from_record(row: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
         let score: f64 = row.get(2)?;
