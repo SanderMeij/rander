@@ -25,6 +25,7 @@ fn main() {
         .subcommand(commands::get::command())
         .subcommand(commands::info::command())
         .subcommand(commands::init::command())
+        .subcommand(commands::previous::command())
         .get_matches();
 
     let result = handle_command(&matches);
@@ -41,6 +42,7 @@ fn handle_command(matches: &clap::ArgMatches) -> rusqlite::Result<()> {
             Some(("add", sub_m)) => commands::add::handle_command(conn, sub_m),
             Some(("get", sub_m)) => commands::get::handle_command(conn, sub_m),
             Some(("info", sub_m)) => commands::info::handle_command(conn, sub_m),
+            Some(("previous", sub_m)) => commands::previous::handle_command(conn, sub_m),
             Some(("init", _)) => commands::init::handle_command(conn),
             _ => Ok(()),
         };
