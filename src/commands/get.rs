@@ -36,7 +36,7 @@ pub fn add_args(command: Command) -> Command {
         )
 }
 
-pub fn handle_command(conn: Connection, matches: &clap::ArgMatches) -> Result<()> {
+pub fn handle_command(conn: &Connection, matches: &clap::ArgMatches) -> Result<()> {
     let locations = get_ranking(conn, matches);
     if let Ok(locations) = locations {
         for location in locations {
@@ -46,8 +46,8 @@ pub fn handle_command(conn: Connection, matches: &clap::ArgMatches) -> Result<()
     Ok(())
 }
 
-pub fn get_ranking(conn: Connection, matches: &clap::ArgMatches) -> Result<Vec<String>> {
-    let mut visited_locations = locations::get_all_locations(&conn)?;
+pub fn get_ranking(conn: &Connection, matches: &clap::ArgMatches) -> Result<Vec<String>> {
+    let mut visited_locations = locations::get_all_locations(conn)?;
 
     let exclude_locations = matches
         .get_many::<String>("exclude")

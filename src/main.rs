@@ -40,10 +40,10 @@ fn handle_command(matches: &clap::ArgMatches) -> rusqlite::Result<()> {
         let conn = Connection::open(path).unwrap();
         return match matches.subcommand() {
             Some(("add", sub_m)) => commands::add::handle_command(conn, sub_m),
-            Some(("get", sub_m)) => commands::get::handle_command(conn, sub_m),
+            Some(("get", sub_m)) => commands::get::handle_command(&conn, sub_m),
             Some(("info", sub_m)) => commands::info::handle_command(conn, sub_m),
-            Some(("previous", sub_m)) => commands::previous::handle_command(conn, sub_m),
             Some(("init", _)) => commands::init::handle_command(conn),
+            Some(("previous", sub_m)) => commands::previous::handle_command(conn, sub_m),
             _ => Ok(()),
         };
     }
