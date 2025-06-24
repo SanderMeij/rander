@@ -1,8 +1,35 @@
-use clap::Command;
+use clap::{Arg, Command};
 use rusqlite::{Connection, Result};
+
+// Enum with types
+
+#[derive(Debug, Clone, ValueEnum, Default, Serialize)]
+pub enum Type {
+    #[default]
+    File,
+    Workspace,
+}
+
+impl Type {
+    pub fn values() -> impl Fn(&str) -> Result<Self, String> {
+        move |s| match s {
+            "workspace" => Ok(Type::Workspace),
+            "file" => Ok(Type::File),
+            _ => Err(format!("invalid value: {}", s)),
+        }
+    }
+}
 
 pub fn command() -> Command {
     Command::new("init").about("Initializes the database.")
+        .arg(
+            Arg::new("type")
+                .help("The type of locations")
+                .long("type")
+                .long_help("The type of locations to search for in the file system.")
+                .required(true)
+                .value_parser(Type::values())
+        )
 }
 
 pub fn handle_command(conn: Connection) -> Result<()> {
