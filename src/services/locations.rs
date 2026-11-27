@@ -12,7 +12,7 @@ pub struct Location {
 
 impl Location {
     const HALF_LIFE: f64 = 60.0 * 60.0 * 24.0 * 30.0;
-    
+
     pub fn from_record(row: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
         let score: f64 = row.get(2)?;
         let updated_at: f64 = row.get(3)?;
@@ -33,10 +33,20 @@ impl Location {
     }
 }
 
-pub fn get_all_locations(conn: &Connection) -> Result<Vec<Location>, rusqlite::Error> {
-    conn.prepare("SELECT id, name, score, updated_at, unixepoch('subsec') FROM location")?
-        .query_map([], |row| Location::from_record(row))?
-        .collect()
+pub fn get_all_locations(conn: &Connection) -> Vec<Location> {
+    let query =
+        conn.prepare("SELECT id, name, score, updated_at, unixepoch('subsec') FROM location");
+    if let Ok(mut query) = query {
+        let mapping = query.query_map([], |row| Location::from_record(row));
+        if let Ok(mapping) = mapping {
+            return mapping
+                .collect::<Vec<Result<Location>>>()
+                .into_iter()
+                .filter_map(|r| r.ok())
+                .collect::<Vec<_>>();
+        }
+    }
+    return Vec::new();
 }
 
 pub fn get_location_by_name(conn: &Connection, name: &str) -> Result<Option<Location>> {

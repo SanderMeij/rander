@@ -8,7 +8,7 @@ pub fn command() -> Command {
 }
 
 pub fn handle_command(conn: Connection, matches: &clap::ArgMatches) -> Result<()> {
-    let locations = get::get_ranking(&conn, matches).unwrap();
+    let locations = get::get_ranking(&conn, matches);
     let mut cycle = get_cycle(&conn)?;
     let timestamp = chrono::Utc::now().timestamp_millis();
 
@@ -20,7 +20,7 @@ pub fn handle_command(conn: Connection, matches: &clap::ArgMatches) -> Result<()
         return Ok(());
     }
 
-    println!("{}", locations[cycle.value]);
+    // println!("{}", locations[cycle.value]);
 
     cycle.value += 1;
     cycle.updated_at = timestamp;

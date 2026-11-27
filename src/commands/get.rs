@@ -1,6 +1,6 @@
 use std::cmp::Ordering;
 use std::collections::HashSet;
-use std::io::{self, BufRead, BufReader};
+use std::io::{self, BufRead, BufReader, Write};
 
 use crate::services::locations::{self, Location};
 use clap::{Arg, Command};
@@ -37,9 +37,12 @@ pub fn add_args(command: Command) -> Command {
 }
 
 pub fn handle_command(conn: &Connection, matches: &clap::ArgMatches) -> Result<()> {
-    let locations = get_ranking(conn, matches).unwrap();
+    let locations = get_ranking(conn, matches);
+    let stdout = io::stdout();
+    let mut handle = stdout.lock();
+
     for location in locations.iter().clone() {
-        println!("{}", location);
+        if let Err(_e) = writeln!(handle, "{}", location) {}
     }
 
     let reader = BufReader::new(io::stdin()).lines();
@@ -49,13 +52,13 @@ pub fn handle_command(conn: &Connection, matches: &clap::ArgMatches) -> Result<(
         if locations.contains(&location) {
             continue;
         }
-        println!("{}", &location);
+        if let Err(_e) = writeln!(handle, "{}", location) {}
     }
     Ok(())
 }
 
-pub fn get_ranking(conn: &Connection, matches: &clap::ArgMatches) -> Result<Vec<String>> {
-    let mut visited_locations = locations::get_all_locations(conn)?;
+pub fn get_ranking(conn: &Connection, matches: &clap::ArgMatches) -> Vec<String> {
+    let mut visited_locations = locations::get_all_locations(conn);
 
     let exclude_locations = matches
         .get_many::<String>("exclude")
@@ -76,7 +79,7 @@ pub fn get_ranking(conn: &Connection, matches: &clap::ArgMatches) -> Result<Vec<
         .iter()
         .map(|l| l.name.to_string())
         .collect::<Vec<_>>();
-    Ok(locations)
+    locations
 }
 
 fn order_with_visited(visited_locations: &mut [Location], active_locations: &HashSet<&String>) {
