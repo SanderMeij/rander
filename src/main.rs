@@ -37,7 +37,14 @@ fn main() {
 
 fn handle_command(matches: &clap::ArgMatches) -> rusqlite::Result<()> {
     if let Some(name) = matches.get_one::<String>("name") {
-        let db_file = format!("{}/rander/{}.db", state_dir().unwrap().display(), name);
+        // dirs::state_dir is not available on macOS; use its local data directory.
+        let state = std::env::var_os("XDG_STATE_HOME")
+            .map(std::path::PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .or_else(state_dir)
+            .or_else(dirs::data_local_dir)
+            .expect("Unable to locate a state directory");
+        let db_file = format!("{}/rander/{}.db", state.display(), name);
         let db_file_path = Path::new(&db_file);
         let new_db = !db_file_path.exists();
         if new_db {
